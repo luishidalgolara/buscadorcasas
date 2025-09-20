@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ANELO - Plataforma de propiedades de lujo. Encuentra tu hogar ideal o publica tu propiedad.">
+  <title>ANELO - Propiedades de Lujo</title>
+  <style>
+    /* =================================================
+       VARIABLES DE COLOR INSPIRADAS EN ESCALA DE GRISES 
+       =================================================*/
+    :root {
+      /* Grises principales */
+      --bg-primary: #0d1117;      /* Fondo principal muy oscuro */
+      --bg-secondary: #161b22;    /* Fondo secundario */
+      --bg-tertiary: #21262d;     /* Cards y elementos */
+      --bg-hover: #30363d;        /* Hover states */
+      
+      /* Bordes y líneas */
+      --border-primary: #30363d;
+      --border-secondary: #21262d;
+      --border-accent: #58a6ff;
+      
+      /* Textos */
+      --text-primary: #f0f6fc;    /* Texto principal blanco suave */
+      --text-secondary: #8b949e;  /* Texto secundario gris */
+      --text-muted: #6e7681;      /* Texto apagado */
+      
+      /* Acentos y highlights */
+      --accent-primary: #58a6ff;   /* Azul ChatGPT */
+      --accent-secondary: #238636; /* Verde para success */
+      --accent-warning: #d29922;   /* Amarillo para warnings */
+      --accent-danger: #f85149;    /* Rojo para errores */
+      
+      /* Gradientes */
+      --gradient-primary: linear-gradient(135deg, #58a6ff 0%, #7c3aed 100%);
+      --gradient-card: linear-gradient(145deg, #161b22 0%, #21262d 100%);
+    }
+
+    /* ========================================
+       RESET Y BASE
+       ======================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Century Gothic', 'CenturyGothic', 'AppleGothic', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ========================================
+       HEADER
+       ======================================== */
+    header {
+      background: rgba(13, 17, 23, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-primary);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Imagen central del header - CORREGIDA */
+    .header-center-image {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 2rem;
+    }
+
+    .center-img {
+      height: 40px !important;
+      width: 300px !important;
+      max-width: 300px !important;
+      max-height: 40px !important;
+      object-fit: contain;
+      display: block;
+      transition: all 0.2s ease;
+    }
+
+    .center-img:hover {
+      transform: scale(1.05);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-img {
+      height: 55px;
+      width: auto;
+      transition: all 0.2s ease;
+    }
+
+    .logo-img:hover {
+      transform: scale(1.05);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* Botón especial para "Publica tu propiedad" */
+    .publish-btn {
+      background: transparent !important;
+      border: 2px solid var(--accent-primary) !important;
+      color: var(--accent-primary) !important;
+      border-radius: 8px !important;
+      transition: all 0.3s ease !important;
+    }
+
+    .publish-btn:hover {
+      background: var(--accent-primary) !important;
+      color: white !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
+    }
+
+    /* ========================================
+       HERO SECTION - SLIDESHOW CORREGIDO
+       ======================================== */
+    .hero {
+      padding: 6rem 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 40vh;
+    }
+
+    /* Contenedor de las imágenes de fondo */
+    .hero-slideshow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .hero-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    /* Overlay oscuro sobre las imágenes */
+    .hero-slide::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      z-index: 1;
+    }
+
+    /* Contenido del hero por encima de las imágenes */
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero p,
+    .hero-slogan {
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: white;
+      margin-bottom: 3rem;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+      font-style: italic;
+      letter-spacing: 1px;
+    }
+
+    /* ========================================
+       INDICADORES DEL SLIDESHOW
+       ======================================== */
+    .slideshow-indicators {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .indicator:hover {
+      background: rgba(255, 255, 255, 0.8);
+      transform: scale(1.1);
+    }
+
+    .indicator.active {
+      background: var(--accent-primary);
+      border-color: white;
+      box-shadow: 0 0 10px rgba(88, 166, 255, 0.5);
+    }
+
+    /* ========================================
+       SEARCH SECTION
+       ======================================== */
+    .search-section {
+      background: var(--bg-tertiary);
+      padding: 3rem 0;
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .search-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .search-btn {
+      grid-column: 1 / -1;
+      padding: 0.75rem 2rem;
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      max-width: 300px;
+      margin: 0 auto;
+      justify-self: center;
+    }
+
+    .search-btn:hover {
+      background: #4493f8;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================
+       PROPERTIES SECTION
+       ======================================== */
+    .properties-section {
+      padding: 4rem 0;
+      background: var(--bg-primary);
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 3rem;
+      color: var(--text-primary);
+    }
+
+    .properties-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .property-card {
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .property-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ========================================
+       MEDIA UPLOAD FUNCTIONALITY
+       ======================================== */
+    .property-media {
+      height: 200px;
+      background: linear-gradient(135deg, var(--bg-hover) 0%, var(--bg-tertiary) 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .media-upload-zone {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border-primary);
+    }
+
+    .media-upload-zone:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-hover);
+    }
+
+    .upload-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.6;
+    }
+
+    .media-upload-zone p {
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+
+    .upload-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .media-preview {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      overflow: hidden;
+    }
+
+    .media-preview.has-media {
+      display: block;
+    }
+
+    .media-preview img,
+    .media-preview video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .media-preview video {
+      background: #000;
+    }
+
+    .media-counter {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .property-content {
+      padding: 1.5rem;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .property-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .property-type {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      text-transform: capitalize;
+    }
+
+    .property-location {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .property-price-main {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .property-price-clp {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+
+    .property-specs {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .property-area {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .property-parking {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .property-status {
+      color: var(--accent-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .property-availability {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .contact-info {
+      background: var(--bg-primary);
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-primary);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 1rem;
+    }
+
+    .contact-info strong {
+      color: var(--text-primary);
+    }
+
+    /* Indicador de que se puede hacer clic */
+    .property-card::after {
+      content: "Clic para ver fotos";
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: var(--accent-primary);
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .property-card:hover::after {
+      opacity: 1;
+    }
+
+    /* Solo mostrar el indicador si la propiedad tiene fotos */
+    .property-card:not([onclick*="openPhotoGallery"])::after {
+      display: none;
+    }
+
+    /* ========================================
+       GALERÍA DE FOTOS MODAL (LIGHTBOX)
+       ======================================== */
+    .photo-gallery-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .gallery-container {
+      position: relative;
+      max-width: 90vw;
+      max-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-image {
+      max-width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-nav:hover {
+      background: rgba(0, 0, 0, 0.9);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .gallery-prev {
+      left: 20px;
+    }
+
+    .gallery-next {
+      right: 20px;
+    }
+
+    .gallery-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-close:hover {
+      background: rgba(248, 81, 73, 0.8);
+      transform: scale(1.1);
+    }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .gallery-info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      max-width: 300px;
+    }
+
+    .gallery-info h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--accent-primary);
+      font-size: 1.1rem;
+    }
+
+    .gallery-info p {
+      margin: 0;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    /* Navegación con teclado */
+    .photo-gallery-modal:focus {
+      outline: none;
+    }
+
+    /* Responsive para móviles */
+    @media (max-width: 768px) {
+      .gallery-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+      }
+
+      .gallery-prev {
+        left: 10px;
+      }
+
+      .gallery-next {
+        right: 10px;
+      }
+
+      .gallery-close {
+        top: 10px;
+        right: 10px;
+        width: 35px;
+        height: 35px;
+        font-size: 1.2rem;
+      }
+
+      .gallery-info {
+        top: 10px;
+        left: 10px;
+        max-width: 250px;
+        padding: 0.5rem 0.75rem;
+      }
+
+      .gallery-counter {
+        bottom: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+    }
+
+    /* ========================================
+       MODAL
+       ======================================== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 2000;
+      padding: 2rem;
+    }
+
+    .modal-content {
+      background: var(--bg-secondary);
+      max-width: 800px;
+      margin: 2% auto;
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-primary);
+      position: relative;
+      max-height: 95vh;
+      overflow-y: auto;
+    }
+
+    .close {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .close:hover {
+      color: var(--text-primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========================================
+       ESTILOS PARA CARGA DE FOTOS EN MODAL
+       ======================================== */
+    .photo-upload-section {
+      grid-column: 1 / -1;
+      margin: 1rem 0;
+    }
+
+    .photo-upload-zone {
+      border: 2px dashed var(--border-primary);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      background: var(--bg-primary);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .photo-upload-zone:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-hover);
+    }
+
+    .photo-upload-zone.dragover {
+      border-color: var(--accent-primary);
+      background: var(--bg-hover);
+      transform: scale(1.02);
+    }
+
+    .upload-instructions {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .upload-instructions .icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.6;
+    }
+
+    .upload-btn {
+      background: var(--accent-primary);
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .upload-btn:hover {
+      background: #4493f8;
+    }
+
+    .photos-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .photo-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid var(--border-primary);
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(248, 81, 73, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .photo-remove:hover {
+      background: var(--accent-danger);
+      transform: scale(1.1);
+    }
+
+    .photo-counter {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: white;
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .btn-primary:hover {
+      background: #4493f8;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================
+       FOOTER - LOGO CENTRADO CORREGIDO
+       ======================================== */
+    footer {
+      background: var(--bg-secondary);
+      padding: 3rem 0;
+      text-align: center;
+      border-top: 1px solid var(--border-primary);
+      margin-top: 4rem;
+    }
+
+    footer .logo {
+      display: block;
+      text-decoration: none;
+      margin: 0 auto 1.5rem auto;
+      width: fit-content;
+    }
+
+    footer .logo-img {
+      height: 55px;
+      width: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    footer p {
+      color: var(--text-secondary);
+    }
+
+    /* ========================================
+       RESPONSIVE
+       ======================================== */
+    @media (max-width: 1200px) {
+      .properties-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    
+    @media (max-width: 900px) {
+      .properties-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+      
+      .search-btn {
+        grid-column: span 1;
+      }
+      
+      .nav-links {
+        gap: 1rem;
+      }
+      
+      .nav-links a {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.9rem;
+      }
+      
+      .properties-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-content {
+        margin: 1% auto;
+        padding: 1.5rem;
+      }
+
+      .photos-preview {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <nav class="container">
+      <a href="#home" class="logo">
+        <img src="logo2.png" alt="ANELO" class="logo-img">
+      </a>
+      
+      <!-- Imagen central -->
+      <div class="header-center-image">
+        <img src="slogan2.png" alt="Imagen central" class="center-img">
+      </div>
+      
+      <ul class="nav-links">
+        <li><a href="#create-account">Crea tu cuenta</a></li>
+        <li><a href="#login">Ingresa</a></li>
+        <li><a href="#help">Ayuda</a></li>
+        <li><a href="#" class="publish-btn" data-action="open-modal" data-target="add-property-modal">Publica tu propiedad</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section con Slideshow -->
+  <main>
+    <section class="hero" id="home">
+      <!-- Slideshow de imágenes -->
+      <div class="hero-slideshow">
+        <div class="hero-slide active" style="background-image: url('1.jpg')"></div>
+        <div class="hero-slide" style="background-image: url('2.jpg')"></div>
+        <div class="hero-slide" style="background-image: url('3.jpg')"></div>
+        <div class="hero-slide" style="background-image: url('4.jpg')"></div>
+      </div>
+      
+      <!-- Indicadores del slideshow -->
+      <div class="slideshow-indicators">
+        <div class="indicator active" data-slide="0"></div>
+        <div class="indicator" data-slide="1"></div>
+        <div class="indicator" data-slide="2"></div>
+        <div class="indicator" data-slide="3"></div>
+      </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+      <div class="container">
+        <form class="search-form" id="search-form">
+          <div class="form-group">
+            <input type="text" id="search-location" placeholder="Ubicación">
+          </div>
+          <div class="form-group">
+            <select id="property-type">
+              <option value="">Tipo de Propiedad</option>
+              <option value="casa">Casa</option>
+              <option value="departamento">Departamento</option>
+              <option value="loft">Loft</option>
+              <option value="penthouse">Penthouse</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <input type="number" id="min-price" placeholder="Precio Mínimo">
+          </div>
+          <div class="form-group">
+            <input type="number" id="max-price" placeholder="Precio Máximo">
+          </div>
+          <button type="submit" class="search-btn">Buscar Propiedades</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Properties Section -->
+    <section class="properties-section" id="properties">
+      <div class="container">
+        <h2 class="section-title">Propiedades Destacadas</h2>
+        <div class="properties-grid" id="properties-grid">
+          <!-- Las propiedades se cargan dinámicamente -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal para agregar propiedad -->
+  <div id="add-property-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('add-property-modal')">&times;</span>
+      <h3 style="color: var(--accent-primary); margin-bottom: 2rem; text-align: center;">Publicar Nueva Propiedad</h3>
+      <form id="add-property-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="property-title">Título</label>
+            <input type="text" id="property-title" required>
+          </div>
+          <div class="form-group">
+            <label for="new-property-type">Tipo de Propiedad</label>
+            <select id="new-property-type" required>
+              <option value="">Seleccionar tipo</option>
+              <option value="casa">Casa</option>
+              <option value="departamento">Departamento</option>
+              <option value="loft">Loft</option>
+              <option value="penthouse">Penthouse</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="property-operation">Tipo de Operación</label>
+            <select id="property-operation" required>
+              <option value="">Seleccionar operación</option>
+              <option value="venta">Venta</option>
+              <option value="arriendo">Arriendo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="property-price">Precio (CLP)</label>
+            <input type="number" id="property-price" required>
+          </div>
+          <div class="form-group">
+            <label for="property-location">Ubicación</label>
+            <input type="text" id="property-location" required>
+          </div>
+          <div class="form-group">
+            <label for="property-area">Metros Cuadrados (m²)</label>
+            <input type="number" id="property-area" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="property-bedrooms">Dormitorios</label>
+            <select id="property-bedrooms" required>
+              <option value="">Seleccionar</option>
+              <option value="1">1 dormitorio</option>
+              <option value="2">2 dormitorios</option>
+              <option value="3">3 dormitorios</option>
+              <option value="4">4 dormitorios</option>
+              <option value="5">5 dormitorios</option>
+              <option value="6">6+ dormitorios</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="property-bathrooms">Baños</label>
+            <select id="property-bathrooms" required>
+              <option value="">Seleccionar</option>
+              <option value="1">1 baño</option>
+              <option value="2">2 baños</option>
+              <option value="3">3 baños</option>
+              <option value="4">4 baños</option>
+              <option value="5">5+ baños</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="property-parking">Estacionamiento</label>
+            <select id="property-parking" required>
+              <option value="">Seleccionar</option>
+              <option value="0">Sin estacionamiento</option>
+              <option value="1">1 estacionamiento</option>
+              <option value="2">2 estacionamientos</option>
+              <option value="3">3 estacionamientos</option>
+              <option value="4">4+ estacionamientos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sección de carga de fotos -->
+        <div class="photo-upload-section">
+          <label style="display: block; margin-bottom: 1rem; color: var(--text-secondary); font-weight: 500;">
+            Fotos de la Propiedad (Máximo 10)
+          </label>
+          
+          <div class="photo-upload-zone" id="photo-upload-zone">
+            <div class="upload-instructions">
+              <div class="icon">📸</div>
+              <p><strong>Arrastra y suelta tus fotos aquí</strong></p>
+              <p>o</p>
+              <button type="button" class="upload-btn" onclick="document.getElementById('property-photos').click()">
+                Seleccionar fotos
+              </button>
+              <p style="margin-top: 0.5rem; font-size: 0.85rem;">
+                Formatos: JPG, PNG, JPEG - Máximo 10 fotos
+              </p>
+            </div>
+          </div>
+          
+          <input type="file" id="property-photos" accept="image/*" multiple style="display: none;">
+          
+          <div class="photos-preview" id="photos-preview"></div>
+          <div class="photo-counter" id="photo-counter">0 / 10 fotos</div>
+        </div>
+
+        <button type="submit" class="btn-primary">Publicar Propiedad</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Galería de Fotos -->
+  <div id="photo-gallery-modal" class="photo-gallery-modal">
+    <div class="gallery-container">
+      <button class="gallery-nav gallery-prev" id="gallery-prev">❮</button>
+      <img id="gallery-image" class="gallery-image" src="" alt="Foto de propiedad">
+      <button class="gallery-nav gallery-next" id="gallery-next">❯</button>
+      <button class="gallery-close" id="gallery-close">×</button>
+      
+      <div class="gallery-info" id="gallery-info">
+        <h4 id="gallery-property-title">Título de la propiedad</h4>
+        <p id="gallery-property-location">📍 Ubicación</p>
+      </div>
+      
+      <div class="gallery-counter" id="gallery-counter">1 / 1</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <div class="container">
+      <a href="#home" class="logo">
+        <img src="logo2.png" alt="ANELO" class="logo-img">
+      </a>
+      <p>¿Quién no ha anhelado la casa propia?</p>
+      <p style="margin-top: 1rem; opacity: 0.7;">© 2025 ANELO. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ========================================
+    // DATOS DE PROPIEDADES
+    // ========================================
+    let properties = [
+      {
+        id: 1,
+        title: "Penthouse Moderno",
+        type: "penthouse",
+        operation: "venta",
+        price: 850000,
+        location: "Las Condes, Santiago",
+        bedrooms: 3,
+        bathrooms: 3,
+        area: 180,
+        parking: 2,
+        description: "Espectacular penthouse con vista panorámica",
+        photos: [
+          'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800',
+          'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800',
+          'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800'
+        ],
+        contact: {
+          name: "María González",
+          phone: "+56 9 1234 5678",
+          email: "maria@luxestate.cl"
+        }
+      },
+      {
+        id: 2,
+        title: "Casa Familiar",
+        type: "casa",
+        operation: "venta",
+        price: 650000,
+        location: "Providencia, Santiago",
+        bedrooms: 4,
+        bathrooms: 2,
+        area: 220,
+        parking: 2,
+        description: "Hermosa casa familiar con jardín",
+        photos: [
+          'https://images.unsplash.com/photo-1571055107559-3e67626fa8be?w=800',
+          'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800',
+          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800',
+          'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800'
+        ],
+        contact: {
+          name: "Carlos Rodríguez",
+          phone: "+56 9 8765 4321",
+          email: "carlos@anelo.cl"
+        }
+      },
+      {
+        id: 3,
+        title: "Departamento Moderno",
+        type: "departamento",
+        operation: "arriendo",
+        price: 450000,
+        location: "Ñuñoa, Santiago",
+        bedrooms: 2,
+        bathrooms: 2,
+        area: 95,
+        parking: 1,
+        description: "Departamento con excelente ubicación",
+        photos: [
+          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800',
+          'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800'
+        ],
+        contact: {
+          name: "Ana Pérez",
+          phone: "+56 9 5555 1234",
+          email: "ana@anelo.cl"
+        }
+      },
+      {
+        id: 4,
+        title: "Loft de Lujo",
+        type: "loft",
+        operation: "venta",
+        price: 1200000,
+        location: "Vitacura, Santiago",
+        bedrooms: 1,
+        bathrooms: 1,
+        area: 120,
+        parking: 1,
+        description: "Exclusivo loft con diseño contemporáneo",
+        photos: [
+          'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800',
+          'https://images.unsplash.com/photo-1513584684374-8bab748fbf90?w=800',
+          'https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800',
+          'https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=800',
+          'https://images.unsplash.com/photo-1582063289852-62e3ba2747f8?w=800'
+        ],
+        contact: {
+          name: "Roberto Silva",
+          phone: "+56 9 7777 8888",
+          email: "roberto@anelo.cl"
+        }
+      }
+    ];
+
+    let filteredProperties = [...properties];
+    let uploadedPhotos = []; // Array para almacenar las fotos subidas
+    
+    // Variables para la galería de fotos
+    let currentGallery = null;
+    let currentPhotoIndex = 0;
+
+    // ========================================
+    // INICIALIZACIÓN
+    // ========================================
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeEventListeners();
+      initializeDragAndDrop();
+      initializePhotoUpload();
+      initializePhotoGallery();
+      displayProperties(properties);
+      initHeroSlideshow();
+    });
+
+    // ========================================
+    // EVENT LISTENERS
+    // ========================================
+    function initializeEventListeners() {
+      // Formulario de búsqueda
+      const searchForm = document.getElementById('search-form');
+      if (searchForm) {
+        searchForm.addEventListener('submit', handleSearch);
+      }
+
+      // Formulario de nueva propiedad
+      const addPropertyForm = document.getElementById('add-property-form');
+      if (addPropertyForm) {
+        addPropertyForm.addEventListener('submit', handleAddProperty);
+      }
+
+      // Enlaces de navegación con scroll suave
+      const navLinks = document.querySelectorAll('a[href^="#"]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', handleSmoothScroll);
+      });
+
+      // Modal triggers
+      const modalTriggers = document.querySelectorAll('[data-action="open-modal"]');
+      modalTriggers.forEach(trigger => {
+        trigger.addEventListener('click', function(e) {
+          e.preventDefault();
+          openModal(this.getAttribute('data-target'));
+        });
+      });
+
+      // Close modal cuando se hace clic fuera
+      window.addEventListener('click', function(event) {
+        if (event.target.classList.contains('modal')) {
+          event.target.style.display = 'none';
+        }
+      });
+    }
+
+    // ========================================
+    // SLIDESHOW AUTOMÁTICO DEL HERO
+    // ========================================
+    function initHeroSlideshow() {
+      const slides = document.querySelectorAll('.hero-slide');
+      const indicators = document.querySelectorAll('.indicator');
+      
+      if (slides.length === 0) {
+        console.log('No se encontraron slides para el slideshow');
+        return;
+      }
+
+      let currentSlide = 0;
+
+      function goToSlide(slideIndex) {
+        // Remover clase active de slide e indicador actual
+        slides[currentSlide].classList.remove('active');
+        indicators[currentSlide].classList.remove('active');
+        
+        // Actualizar índice
+        currentSlide = slideIndex;
+        
+        // Agregar clase active a nuevo slide e indicador
+        slides[currentSlide].classList.add('active');
+        indicators[currentSlide].classList.add('active');
+      }
+
+      function nextSlide() {
+        const nextIndex = (currentSlide + 1) % slides.length;
+        goToSlide(nextIndex);
+      }
+
+      // Auto-avanzar cada 5 segundos
+      const autoSlide = setInterval(nextSlide, 5000);
+
+      // Agregar event listeners a los indicadores
+      indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => {
+          goToSlide(index);
+          // Reiniciar el timer automático
+          clearInterval(autoSlide);
+          setTimeout(() => {
+            setInterval(nextSlide, 5000);
+          }, 5000);
+        });
+      });
+    }
+
+    // ========================================
+    // FUNCIONES DE CARGA DE FOTOS
+    // ========================================
+    function initializePhotoUpload() {
+      const fileInput = document.getElementById('property-photos');
+      const uploadZone = document.getElementById('photo-upload-zone');
+      
+      // Event listener para input de archivos
+      fileInput.addEventListener('change', function(e) {
+        handlePhotoFiles(e.target.files);
+      });
+
+      // Drag and drop para la zona de carga
+      uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+      });
+
+      uploadZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+      });
+
+      uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        handlePhotoFiles(e.dataTransfer.files);
+      });
+    }
+
+    function handlePhotoFiles(files) {
+      const maxPhotos = 10;
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      
+      for (let file of files) {
+        if (uploadedPhotos.length >= maxPhotos) {
+          alert(`Máximo ${maxPhotos} fotos permitidas`);
+          break;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+          alert(`Formato no permitido: ${file.name}. Solo JPG, JPEG y PNG`);
+          continue;
+        }
+
+        if (file.size > 5 * 1024 * 1024) { // 5MB máximo
+          alert(`Archivo muy grande: ${file.name}. Máximo 5MB`);
+          continue;
+        }
+
+        uploadedPhotos.push(file);
+      }
+
+      updatePhotosPreview();
+    }
+
+    function updatePhotosPreview() {
+      const preview = document.getElementById('photos-preview');
+      const counter = document.getElementById('photo-counter');
+      
+      preview.innerHTML = '';
+      
+      uploadedPhotos.forEach((file, index) => {
+        const photoItem = document.createElement('div');
+        photoItem.className = 'photo-item';
+        
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = `Foto ${index + 1}`;
+        
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'photo-remove';
+        removeBtn.innerHTML = '×';
+        removeBtn.type = 'button';
+        removeBtn.onclick = () => removePhoto(index);
+        
+        photoItem.appendChild(img);
+        photoItem.appendChild(removeBtn);
+        preview.appendChild(photoItem);
+      });
+
+      counter.textContent = `${uploadedPhotos.length} / 10 fotos`;
+    }
+
+    function removePhoto(index) {
+      uploadedPhotos.splice(index, 1);
+      updatePhotosPreview();
+    }
+
+    // ========================================
+    // FUNCIONES DE BÚSQUEDA
+    // ========================================
+    function handleSearch(event) {
+      event.preventDefault();
+      
+      const location = document.getElementById('search-location').value.toLowerCase();
+      const type = document.getElementById('property-type').value;
+      const minPrice = parseFloat(document.getElementById('min-price').value) || 0;
+      const maxPrice = parseFloat(document.getElementById('max-price').value) || Infinity;
+
+      filteredProperties = properties.filter(property => {
+        const matchesLocation = !location || property.location.toLowerCase().includes(location);
+        const matchesType = !type || property.type === type;
+        const matchesPrice = property.price >= minPrice && property.price <= maxPrice;
+        
+        return matchesLocation && matchesType && matchesPrice;
+      });
+
+      displayProperties(filteredProperties);
+      
+      document.getElementById('properties').scrollIntoView({ 
+        behavior: 'smooth' 
+      });
+    }
+
+    // ========================================
+    // FUNCIONES DE DISPLAY
+    // ========================================
+    function displayProperties(propertiesToShow) {
+      const grid = document.getElementById('properties-grid');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+
+      if (propertiesToShow.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-secondary);">
+            <h3>No se encontraron propiedades</h3>
+            <p>Intenta con otros criterios de búsqueda</p>
+          </div>
+        `;
+        return;
+      }
+
+      propertiesToShow.forEach((property, index) => {
+        const propertyCard = createPropertyCard(property, index + 1);
+        grid.innerHTML += propertyCard;
+      });
+
+      reinitializeMediaListeners();
+    }
+
+    function reinitializeMediaListeners() {
+      const inputs = document.querySelectorAll('input[type="file"][id^="media-"]');
+      inputs.forEach(input => {
+        const mediaId = input.id.split('-')[1];
+        input.addEventListener('change', function() {
+          handleMediaUpload(parseInt(mediaId), this);
+        });
+      });
+    }
+
+    function createPropertyCard(property, mediaId) {
+      const operationText = property.operation === 'venta' ? 'en venta' : 'en arriendo';
+      const operationTypeText = `${property.type === 'casa' ? 'Casa' : 
+                                 property.type === 'departamento' ? 'Departamento' : 
+                                 property.type === 'loft' ? 'Loft' : 'Penthouse'} ${operationText}`;
+
+      // Decidir qué mostrar en la zona de media
+      let mediaContent = '';
+      if (property.photos && property.photos.length > 0) {
+        // Si hay fotos, mostrar la primera
+        mediaContent = `
+          <div class="media-preview has-media">
+            <img src="${property.photos[0]}" alt="${property.title}">
+            ${property.photos.length > 1 ? `<div class="media-counter">${property.photos.length} fotos</div>` : ''}
+          </div>
+        `;
+      } else {
+        // Si no hay fotos, mostrar zona de upload
+        mediaContent = `
+          <div class="media-upload-zone" onclick="event.stopPropagation(); triggerMediaUpload(${mediaId})">
+            <div class="upload-icon">📷</div>
+            <p>Subir fotos o videos</p>
+            <span class="upload-hint">Haz clic para agregar media</span>
+          </div>
+          <input type="file" id="media-${mediaId}" accept="image/*,video/*" multiple style="display: none;">
+          <div class="media-preview" id="preview-${mediaId}"></div>
+        `;
+      }
+
+      const clickAction = property.photos && property.photos.length > 0 
+        ? `onclick="openPhotoGallery(${property.id})"` 
+        : `onclick="toggleContact(${property.id})"`;
+
+      return `
+        <div class="property-card" ${clickAction}>
+          <div class="property-media">
+            ${mediaContent}
+          </div>
+          <div class="property-content">
+            <div class="property-type">${operationTypeText}</div>
+            <h3 class="property-title">${property.title}</h3>
+            <div class="property-location">📍 ${property.location}</div>
+            
+            <div style="margin: 1rem 0;">
+              <div class="property-price-main">UF ${Math.round(property.price / 35000).toLocaleString()}</div>
+              <div class="property-price-clp">${property.price.toLocaleString()} CLP</div>
+              <div class="property-specs">${property.bedrooms} a ${property.bedrooms + 1} dormitorios | ${property.bathrooms} a ${property.bathrooms + 1} baños</div>
+              <div class="property-area">${property.area} - ${property.area + 20} m² útiles</div>
+              <div class="property-status">${property.operation === 'venta' ? 'Venta en verde' : 'Disponible para arriendo'}</div>
+              <div class="property-availability">Unidades disponibles</div>
+            </div>
+            
+            <div class="contact-info" id="contact-${property.id}">
+              <strong>Contacto:</strong><br>
+              ${property.contact.name}<br>
+              📞 ${property.contact.phone}<br>
+              ✉️ ${property.contact.email}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================
+    // TOGGLE DE INFORMACIÓN DE CONTACTO
+    // ========================================
+    function initializeContactToggle() {
+      // Esta función se ejecuta después de cargar las propiedades
+    }
+
+    function toggleContact(propertyId) {
+      const contactInfo = document.getElementById(`contact-${propertyId}`);
+      if (contactInfo) {
+        contactInfo.classList.toggle('show');
+      }
+    }
+
+    function reinitializeMediaListeners() {
+      const inputs = document.querySelectorAll('input[type="file"][id^="media-"]');
+      inputs.forEach(input => {
+        const mediaId = input.id.split('-')[1];
+        input.addEventListener('change', function() {
+          handleMediaUpload(parseInt(mediaId), this);
+        });
+      });
+    }
+
+    // ========================================
+    // FUNCIONES DE MEDIA UPLOAD
+    // ========================================
+    function triggerMediaUpload(propertyId) {
+      const input = document.getElementById(`media-${propertyId}`);
+      if (input) {
+        input.click();
+      }
+    }
+
+    function handleMediaUpload(propertyId, input) {
+      const files = Array.from(input.files);
+      const preview = document.getElementById(`preview-${propertyId}`);
+      const uploadZone = preview?.previousElementSibling;
+
+      if (!preview || !uploadZone || files.length === 0) return;
+
+      uploadZone.style.display = 'none';
+      preview.classList.add('has-media');
+      
+      const file = files[0];
+      const fileURL = URL.createObjectURL(file);
+      
+      let mediaHTML = '';
+      
+      if (file.type.startsWith('image/')) {
+        mediaHTML = `<img src="${fileURL}" alt="Propiedad ${propertyId}">`;
+      } else if (file.type.startsWith('video/')) {
+        mediaHTML = `<video src="${fileURL}" controls muted>Tu navegador no soporta videos.</video>`;
+      }
+      
+      if (files.length > 1) {
+        mediaHTML += `<div class="media-counter">+${files.length - 1} más</div>`;
+      }
+      
+      preview.innerHTML = mediaHTML;
+
+      preview.addEventListener('click', function() {
+        resetMediaUpload(propertyId);
+      });
+    }
+
+    function resetMediaUpload(propertyId) {
+      const preview = document.getElementById(`preview-${propertyId}`);
+      const uploadZone = preview?.previousElementSibling;
+      const input = document.getElementById(`media-${propertyId}`);
+
+      if (preview && uploadZone && input) {
+        uploadZone.style.display = 'flex';
+        preview.classList.remove('has-media');
+        preview.innerHTML = '';
+        input.value = '';
+      }
+    }
+
+    // ========================================
+    // FUNCIONES DE DRAG & DROP
+    // ========================================
+    function initializeDragAndDrop() {
+      const uploadZones = document.querySelectorAll('.media-upload-zone');
+      
+      uploadZones.forEach(zone => {
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+          zone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+          zone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+          zone.addEventListener(eventName, unhighlight, false);
+        });
+
+        zone.addEventListener('drop', handleDrop, false);
+      });
+    }
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    function highlight(e) {
+      e.currentTarget.style.borderColor = 'var(--accent-primary)';
+      e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+    }
+
+    function unhighlight(e) {
+      e.currentTarget.style.borderColor = 'var(--border-primary)';
+      e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
+    }
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      const propertyCard = e.target.closest('.property-card');
+      const input = propertyCard?.querySelector('input[type="file"]');
+      
+      if (input && files.length > 0) {
+        const mediaId = input.id.split('-')[1];
+        input.files = files;
+        handleMediaUpload(parseInt(mediaId), input);
+      }
+    }
+
+    // ========================================
+    // FUNCIONES DE MODAL
+    // ========================================
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.style.display = 'block';
+        // Limpiar fotos cuando se abre el modal
+        uploadedPhotos = [];
+        updatePhotosPreview();
+      }
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.style.display = 'none';
+        // Limpiar fotos cuando se cierra el modal
+        uploadedPhotos = [];
+        updatePhotosPreview();
+      }
+    }
+
+    // ========================================
+    // AGREGAR NUEVA PROPIEDAD
+    // ========================================
+    function handleAddProperty(event) {
+      event.preventDefault();
+      
+      const title = document.getElementById('property-title').value;
+      const type = document.getElementById('new-property-type').value;
+      const operation = document.getElementById('property-operation').value;
+      const price = parseFloat(document.getElementById('property-price').value);
+      const location = document.getElementById('property-location').value;
+      const area = parseInt(document.getElementById('property-area').value);
+      const bedrooms = parseInt(document.getElementById('property-bedrooms').value);
+      const bathrooms = parseInt(document.getElementById('property-bathrooms').value);
+      const parking = parseInt(document.getElementById('property-parking').value);
+
+      if (!title || !type || !operation || !price || !location || !area || !bedrooms || !bathrooms || parking === '') {
+        alert('Por favor, completa todos los campos requeridos.');
+        return;
+      }
+
+      // Convertir las fotos subidas a URLs temporales
+      const photoURLs = uploadedPhotos.map(file => URL.createObjectURL(file));
+
+      const newProperty = {
+        id: properties.length + 1,
+        title: title,
+        type: type,
+        operation: operation,
+        price: price,
+        location: location,
+        bedrooms: bedrooms,
+        bathrooms: bathrooms,
+        area: area,
+        parking: parking,
+        description: "Nueva propiedad agregada por el usuario",
+        photos: photoURLs,
+        contact: {
+          name: "Contacto Usuario",
+          phone: "+56 9 0000 0000",
+          email: "contacto@anelo.cl"
+        }
+      };
+
+      properties.push(newProperty);
+      filteredProperties = [...properties];
+      displayProperties(filteredProperties);
+      
+      closeModal('add-property-modal');
+      alert('¡Propiedad publicada exitosamente!');
+      
+      document.getElementById('add-property-form').reset();
+      uploadedPhotos = [];
+      updatePhotosPreview();
+      
+      setTimeout(() => {
+        document.getElementById('properties').scrollIntoView({ 
+          behavior: 'smooth' 
+        });
+      }, 100);
+    }
+
+    // ========================================
+    // FUNCIONES DE GALERÍA DE FOTOS
+    // ========================================
+    function initializePhotoGallery() {
+      const modal = document.getElementById('photo-gallery-modal');
+      const closeBtn = document.getElementById('gallery-close');
+      const prevBtn = document.getElementById('gallery-prev');
+      const nextBtn = document.getElementById('gallery-next');
+
+      // Cerrar galería
+      closeBtn.addEventListener('click', closePhotoGallery);
+      
+      // Navegación con botones
+      prevBtn.addEventListener('click', showPrevPhoto);
+      nextBtn.addEventListener('click', showNextPhoto);
+
+      // Cerrar al hacer clic fuera de la imagen
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closePhotoGallery();
+        }
+      });
+
+      // Navegación con teclado
+      document.addEventListener('keydown', function(e) {
+        if (modal.style.display === 'flex') {
+          switch(e.key) {
+            case 'Escape':
+              closePhotoGallery();
+              break;
+            case 'ArrowLeft':
+              showPrevPhoto();
+              break;
+            case 'ArrowRight':
+              showNextPhoto();
+              break;
+          }
+        }
+      });
+    }
+
+    function openPhotoGallery(propertyId) {
+      const property = properties.find(p => p.id === propertyId);
+      if (!property || !property.photos || property.photos.length === 0) {
+        return;
+      }
+
+      currentGallery = property;
+      currentPhotoIndex = 0;
+      
+      updateGalleryDisplay();
+      
+      const modal = document.getElementById('photo-gallery-modal');
+      modal.style.display = 'flex';
+      
+      // Prevenir scroll del body
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoGallery() {
+      const modal = document.getElementById('photo-gallery-modal');
+      modal.style.display = 'none';
+      
+      // Restaurar scroll del body
+      document.body.style.overflow = 'auto';
+      
+      currentGallery = null;
+      currentPhotoIndex = 0;
+    }
+
+    function showPrevPhoto() {
+      if (!currentGallery || currentGallery.photos.length === 0) return;
+      
+      currentPhotoIndex = currentPhotoIndex > 0 
+        ? currentPhotoIndex - 1 
+        : currentGallery.photos.length - 1;
+      
+      updateGalleryDisplay();
+    }
+
+    function showNextPhoto() {
+      if (!currentGallery || currentGallery.photos.length === 0) return;
+      
+      currentPhotoIndex = currentPhotoIndex < currentGallery.photos.length - 1 
+        ? currentPhotoIndex + 1 
+        : 0;
+      
+      updateGalleryDisplay();
+    }
+
+    function updateGalleryDisplay() {
+      if (!currentGallery) return;
+
+      const image = document.getElementById('gallery-image');
+      const counter = document.getElementById('gallery-counter');
+      const title = document.getElementById('gallery-property-title');
+      const location = document.getElementById('gallery-property-location');
+      const prevBtn = document.getElementById('gallery-prev');
+      const nextBtn = document.getElementById('gallery-next');
+
+      // Actualizar imagen
+      image.src = currentGallery.photos[currentPhotoIndex];
+      image.alt = `${currentGallery.title} - Foto ${currentPhotoIndex + 1}`;
+
+      // Actualizar contador
+      counter.textContent = `${currentPhotoIndex + 1} / ${currentGallery.photos.length}`;
+
+      // Actualizar información de la propiedad
+      title.textContent = currentGallery.title;
+      location.textContent = `📍 ${currentGallery.location}`;
+
+      // Mostrar/ocultar botones de navegación
+      const showNavButtons = currentGallery.photos.length > 1;
+      prevBtn.style.display = showNavButtons ? 'flex' : 'none';
+      nextBtn.style.display = showNavButtons ? 'flex' : 'none';
+    }
+
+    // ========================================
+    // SMOOTH SCROLLING
+    // ========================================
+    function handleSmoothScroll(e) {
+      e.preventDefault();
+      const targetId = this.getAttribute('href');
+      const targetElement = document.querySelector(targetId);
+      
+      if (targetElement) {
+        targetElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    }
+  </script>
+</body>
+</html>
